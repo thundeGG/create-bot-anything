@@ -15,6 +15,30 @@ The cross-harness shared layer is a per-Bot git repo (`identity.md` / `skills.md
 `MEMORY.md`) that every harness points at as its run target, plus a roster map that records
 each harness's id for the same logical Bot.
 
+> 中文说明见 [README.zh-CN.md](README.zh-CN.md)。
+
+## Goal: any harness
+
+The skill is designed to work with **any** bot harness — you classify the target as
+file-backed or GUI-only and follow that path. New harnesses are added by appending a
+section to `harnesses.md`. The list below is simply what has been verified so far on the
+author's machine, not a limit on what the skill can drive.
+
+## Verified harnesses
+
+| Harness | Kind | Store | Status |
+|---|---|---|---|
+| OpenMausBot | file-backed | `~/.openmausbot/bots.json` | ✅ verified (write + read-back) |
+| DSH | file-backed | `~/.dsh/bot/state.json` | ✅ verified (write + read-back) |
+| Hermes | file-backed | `~/.hermes/profiles/<slug>/profile.yaml` | ✅ verified (profile created) |
+| OpenBot | GUI-only | event-sourced `openbot.db` | ✅ verified (GUI create → lands in DB) |
+| Orca | GUI-only | app internal store | ✅ verified (existing GUI flow) |
+| Grok Bot | GUI-only | Electron web-layer store | ⚠️ not yet verified (expected to mirror OpenBot/Orca GUI) |
+
+"Verified" = a probe bot was actually created through the documented path and confirmed
+present. Exact steps and store schemas for each are in
+[`create-bot-anything/harnesses.md`](create-bot-anything/harnesses.md).
+
 ## Layout
 
 ```
