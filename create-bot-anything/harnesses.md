@@ -1,8 +1,8 @@
-# Per-harness create steps (verified 2026-12-04)
+# Per-harness create steps (verified 2026-12-10)
 
-Each section: store, Bot schema, exact create steps, verify. `ORCA` = resolved Orca
-executable (drives any app via `--app <bundleId>`). Back up before any file write; use an
-atomic temp-then-replace write.
+Each section: store, Bot schema, exact create steps, verify. For file- and
+ directory-backed harnesses, back up before mutation and use an atomic temp-then-replace
+write. Use desktop automation only for genuinely app-internal stores.
 
 ---
 
@@ -28,9 +28,15 @@ atomic temp-then-replace write.
   (e.g. `auto/claude-sonnet-5-5`), `permission` (`ask`), `effort`, `cwd`, `packs:[]`.
   (Full observed keys also include avatar, appliedModel, appliedEffort, segments,
   sessionId, browserGrants — optional.)
-- **Create**: load state → `state["bots"][bid] = {...}` → atomic write (compact, no indent;
-  file is ~1MB).
-- **Verify**: re-read, assert a bots entry has your `name`.
+- **Preflight plugin**: before creating a Bot, resolve the selected DSH profile and inspect
+  its `package.json`. Require `ds-bot` in `dependencies` and in `dsh.profile.bundles`.
+  If either is missing, stop and guide the user to install it for that profile with
+  `dsh plugin --profile <name> add ds-bot`; require explicit approval before running the
+  install, then re-read `package.json` and verify both entries. Never silently install.
+- **Create**: after the plugin Gate passes, load state → `state["bots"][bid] = {...}` → atomic
+  write (compact, no indent; file is ~1MB).
+- **Verify**: re-read, assert a bots entry has your `name`, and report the plugin package/bundle
+  verification.
 - **Caveat**: write only when the **DSH app is not running** (botsync says DSH writes need
   the app closed; a running app overwrites). Also a botsync projection.
 
@@ -48,10 +54,11 @@ atomic temp-then-replace write.
 
 ---
 
-## GUI-ONLY
+## DIRECTORY-BACKED / GUI-ONLY
 
-Shared Computer-Use conventions are in SKILL.md. Steps below are the verified element
-labels; re-query indices each step (they drift).
+Directory-backed harnesses use direct filesystem writes. Shared Computer-Use conventions in
+SKILL.md apply only to genuinely app-internal stores; re-query indices each step because they
+drift.
 
 ### OpenBot  (bundle `app.openbot.desktop`)
 Event-sourced `openbot.db`; the GUI create lands in the DB correctly, so DO NOT hand-craft
@@ -79,19 +86,22 @@ high-risk). GUI is the safe path.
    python3 -I -c "import sqlite3,os,json; con=sqlite3.connect('file:'+os.path.expanduser('~/Library/Application Support/OpenBot/openbot.db')+'?mode=ro',uri=True); print(sum(json.loads(a[0]).get('name')=='<NAME>' for a in con.execute('SELECT agent_json FROM projection_agents')))"
    ```
 
-### Orca  (bundle `com.stablyai.orca`)
-Dialog `新建 bot 或群组` → `新建 bot`; fields `text field 名称` (set-value),
-`text entry area 身份` (click + paste-text), `button 创建`. Identity is **write-once** (no
-post-creation edit surface) — seed the memory repo instead. Verify sidebar count +1
-(`折叠 Bots，N 个 bot`). **Full step-by-step + gotchas: see `orca.md` in this skill dir.**
-Run-target auto-association: the `orca-bot-memory-repo` skill.
+### Orca (directory-backed: `~/.orca/bots/<bot-id-or-slug>/`)
+Create the Bot directory directly. Preserve existing files and do not copy `.claude/` runtime
+state. Seed requested durable identity in `SOUL.md` and memory in `MEMORY.md`/`memory/`;
+write changed files through backup + temp-file-then-atomic-replace, then re-read them. Verify
+`bot.json` (when present) and the requested files contain the expected Bot name/id/content.
+Treat `CLAUDE.md`, `AGENTS.md`, and `bot.json` as Orca-managed unless the current format
+requires creating them and a post-sync re-read confirms persistence. Do not use `orca computer`
+for these filesystem-backed operations. A separate canonical memory repo is optional; use
+`orca-bot-memory-repo` only when explicitly requested.
 
 ### Grok Bot
 Electron app; store is in its web layer (`~/Library/Application Support/Grok Bot/` Local
-Storage / IndexedDB), no plain bots file. GUI-only like Orca/OpenBot. NOTE: as of the probe
-it did not appear in `ORCA computer list-apps`, so it may be menu-bar-only or need
-foregrounding first; confirm it's an automatable window before driving. Expected flow
-mirrors OpenBot/Orca: open its new-assistant control, fill name + identity, create, verify.
+Storage / IndexedDB), no plain bots file. GUI-only like OpenBot. NOTE: as of the probe it
+did not appear in `ORCA computer list-apps`, so it may be menu-bar-only or need foregrounding
+first; confirm it's an automatable window before driving. Expected flow mirrors OpenBot:
+open its new-assistant control, fill name + identity, create, verify.
 
 ---
 
