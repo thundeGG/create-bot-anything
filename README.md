@@ -17,6 +17,31 @@ each harness's id for the same logical Bot.
 
 > 中文说明见 [README.zh-CN.md](README.zh-CN.md)。
 
+## BotStaff marketplace
+
+Use [BotStaff](https://bot.revis.cn:8443/) when you want to browse ready-made Bot
+profiles before creating or importing one locally. The site currently presents Bot
+profiles with their persona, skills, supported hosts and install metadata; the catalog
+and available hosts are maintained by the site and may change.
+
+Basic flow:
+
+1. Open the marketplace and browse by role or skill. Use the profile card to review the
+   Bot's persona and skill list before hiring it.
+2. Select **Hire / 一键入职**, then choose one of the employer platforms offered by the
+   site for that profile (the current landing page lists OpenBot, Orca and DS-Bot).
+3. Copy the generated command and run it in your terminal. The marketplace says that the
+   package is verified before it is placed in the platform's skill directory; follow any
+   prompts shown by the generated command.
+4. Open the selected platform and start working with the installed Bot. If you need to
+   create or migrate a Bot from local files or between harnesses instead, use this skill's
+   documented workflow below.
+
+The marketplace is an optional distribution path, not a replacement for the
+harness-specific procedures in [`create-bot-anything/harnesses.md`](create-bot-anything/harnesses.md).
+Do not assume that a profile supports every harness or that a generated command is safe to
+run without reviewing it first.
+
 ## Goal: any harness
 
 The skill is designed to work with **any** bot harness — you classify the target as
