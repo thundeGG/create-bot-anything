@@ -5,6 +5,26 @@ harness 中创建 Bot，并让同一个 Bot 的身份 / 技能 / 记忆在多个
 
 > English: [README.md](README.md)
 
+## 在 BotStaff 市场挑选 Bot
+
+如果不想从零设计 Bot，可以先到 [BotStaff](https://bot.revis.cn:8443/) 逛现成的 Bot
+档案，再入职到本机平台。市场目前展示每个 Bot 的 persona、技能清单、支持平台和安装信息；
+具体目录与可选平台由站点维护，可能随时变化。
+
+基本步骤：
+
+1. 打开市场，按岗位或技能浏览，先看简历卡片里的 persona 和技能清单，确认是你需要的
+   那一个。
+2. 点「一键入职」，选择站点提供的雇主平台（当前首页列出 OpenBot、Orca、DS-Bot）。
+3. 复制生成的命令到终端运行。站点说明档案会自动校验并落入对应平台的技能目录；按命令
+   提示操作，执行前先看清它要写入什么。
+4. 回到所选平台，开始和入职的 Bot 协作。如果要按本地文件创建 Bot，或在多个 harness
+   之间迁移，继续用下面这套技能流程。
+
+市场是一条可选的分发路径，不替代
+[`create-bot-anything/harnesses.md`](create-bot-anything/harnesses.md) 里各 harness 的
+具体步骤。不要假设某个 Bot 支持所有平台，也不要在未检查的情况下直接运行生成的命令。
+
 harness 分两类，技能会自动判断走哪条路：
 
 - **文件型（file-backed）**——Bot 列表是一个可直接读写的 JSON/YAML 文件
